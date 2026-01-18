@@ -1,0 +1,79 @@
+@page "/users"
+@using UserManagementApp.Models
+@inject UserManagementApp.Services.UserService UserService
+@inject NavigationManager Nav
+@inject UserManagementApp.Services.AuthService Auth
+<h3>Users</h3>
+
+<div class="mb-3">
+    <input class="form-control mb-2"
+           placeholder="Name"
+           @bind="newUser.Name" />
+
+    <input class="form-control mb-2"
+           placeholder="Email"
+           @bind="newUser.Email" />
+
+    <button class="btn btn-primary" @onclick="AddUser">
+        Add User
+    </button>
+</div>
+
+<hr />
+
+@if (users == null)
+{
+    <p>Loading...</p>
+}
+else if (!users.Any())
+{
+    <p>No users found.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Name</th>
+            <th>Email</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in users)
+            {
+                <tr>
+                    <td>@user.Name</td>
+                    <td>@user.Email</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<User>? users;
+    private User newUser = new();
+
+    protected override async Task OnInitializedAsync()
+{
+    if (Auth.CurrentUser == null)
+    {
+        Nav.NavigateTo("/login");
+        return;
+    }
+
+    users = await UserService.GetUsersAsync();
+}
+
+    private async Task AddUser()
+    {
+        if (string.IsNullOrWhiteSpace(newUser.Name) ||
+            string.IsNullOrWhiteSpace(newUser.Email))
+            return;
+
+        await UserService.AddUserAsync(newUser);
+
+        newUser = new User();
+        users = await UserService.GetUsersAsync();
+    }
+}

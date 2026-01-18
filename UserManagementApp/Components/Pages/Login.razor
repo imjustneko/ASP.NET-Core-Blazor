@@ -1,0 +1,33 @@
+@page "/login"
+@inject UserManagementApp.Services.AuthService Auth
+@inject NavigationManager Nav
+
+<h3>Login</h3>
+
+<input @bind="email" placeholder="Email" class="form-control mb-2" />
+<input @bind="password" type="password" placeholder="Password" class="form-control mb-2" />
+
+<button class="btn btn-primary" @onclick="DoLogin">Login</button>
+
+
+<p class="text-danger">@error</p>
+
+@code {
+    string email = "", password = "";
+    string? error;
+
+
+
+    async Task DoLogin()
+    {
+            var ok = await Auth.Login(email, password);
+            if (ok)
+                Nav.NavigateTo("/users");
+            else
+                error = "Invalid credentials";
+    }
+}
+    <p class="mt-3">
+    Don't have an account?
+    <a href="/register">Register here</a>
+</p>

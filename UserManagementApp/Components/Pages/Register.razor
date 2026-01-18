@@ -1,0 +1,39 @@
+@page "/register"
+@inject UserManagementApp.Services.AuthService Auth
+@inject NavigationManager Nav
+
+<h3>Register</h3>
+
+<input @bind="name" placeholder="Name" class="form-control mb-2" />
+<input @bind="email" placeholder="Email" class="form-control mb-2" />
+<input @bind="password" type="password" placeholder="Password" class="form-control mb-2" />
+
+<button class="btn btn-success" @onclick="DoRegister">Register</button>
+
+<p class="text-danger">@error</p>
+
+@code {
+    string name = "", email = "", password = "";
+    string? error;
+
+    async Task DoRegister()
+    {
+        try
+        {
+            var ok = await Auth.Register(name, email, password);
+            if (ok)
+                Nav.NavigateTo("/login");
+            else
+                error = "Email already exists";
+        }
+        catch (Exception ex)
+        {
+            error = "Registration failed. Check server logs: " + ex.Message;
+        }
+    }
+}
+
+<p class="mt-3">
+    Already have an account?
+    <a href="/login">Login here</a>
+</p>
